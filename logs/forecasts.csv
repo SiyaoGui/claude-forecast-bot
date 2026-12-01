@@ -540,3 +540,8 @@ utc_time,mode,tournament,post_id,question_id,status,seconds,model,runs
 2026-11-30T22:47:34Z,live,minibench,46847,47105,error,0,opus,3
 2026-11-30T22:47:34Z,live,minibench,46848,47106,error,0,opus,3
 2026-11-30T22:47:34Z,live,minibench,46849,47107,error,0,opus,3
+2026-12-01T00:20:54Z,live,minibench,46849,47107,error,0,opus,3
+2026-12-01T00:20:54Z,live,minibench,46850,47108,error,0,opus,3
+2026-12-01T00:20:54Z,live,minibench,46851,47109,error,0,opus,3
+2026-12-01T00:20:54Z,live,minibench,46852,47110,error,0,opus,3
+2026-12-01T00:20:54Z,live,minibench,46853,47111,error,0,opus,3
