@@ -624,3 +624,10 @@ utc_time,mode,tournament,post_id,question_id,status,seconds,model,runs
 2026-12-01T05:06:14Z,live,minibench,46856,47114,error,0,opus,3
 2026-12-01T05:06:14Z,live,minibench,46865,47123,error,0,opus,3
 2026-12-01T05:06:14Z,live,minibench,46867,47125,error,0,opus,3
+2026-12-01T05:27:36Z,live,minibench,46869,47127,posted,75,opus,3
+2026-12-01T05:27:36Z,live,minibench,46863,47121,error,0,opus,3
+2026-12-01T05:27:36Z,live,minibench,46861,47119,error,0,opus,3
+2026-12-01T05:27:36Z,live,minibench,46867,47125,error,0,opus,3
+2026-12-01T05:27:36Z,live,minibench,46865,47123,error,0,opus,3
+2026-12-01T05:27:36Z,live,minibench,46859,47117,error,0,opus,3
+2026-12-01T05:27:36Z,live,minibench,46871,47129,error,0,opus,3
