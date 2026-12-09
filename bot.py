@@ -252,8 +252,48 @@ def create_forecast_payload(
     }
 
 
+METACULUS_RETRY_DELAYS = (10, 30, 60)
+METACULUS_REQUEST_GAP_SECONDS = 1.0
+_metaculus_failures_in_a_row = 0
+
+
+def metaculus_get_json(url: str, params: dict | None = None) -> dict:
+    """
+    GET a Metaculus API endpoint and return the parsed JSON.
+
+    When many questions open at once, Cloudflare in front of the API can answer
+    with a rate-limit HTML page instead of JSON (this cost us 12 of 60 MiniBench
+    questions in the round that started 2026-11-30). Leave a short gap between
+    requests and retry with a wait. After two requests in a row have failed
+    for good, stop waiting so one blocked run cannot stall for an hour.
+    """
+    global _metaculus_failures_in_a_row
+    delays = METACULUS_RETRY_DELAYS if _metaculus_failures_in_a_row < 2 else ()
+    last_error = ""
+    for attempt in range(len(delays) + 1):
+        if attempt:
+            delay = delays[attempt - 1]
+            print(f"Metaculus API not available ({last_error}); retrying in {delay}s")
+            time.sleep(delay)
+        time.sleep(METACULUS_REQUEST_GAP_SECONDS)
+        response = requests.get(url, **AUTH_HEADERS, params=params, timeout=60)  # type: ignore
+        if response.ok:
+            try:
+                data = json.loads(response.content)
+            except ValueError:
+                last_error = f"non-JSON response, HTTP {response.status_code}"
+                continue
+            _metaculus_failures_in_a_row = 0
+            return data
+        last_error = f"HTTP {response.status_code}"
+        if response.status_code in (400, 401, 404):
+            break
+    _metaculus_failures_in_a_row += 1
+    raise Exception(f"Metaculus API request failed for {url}: {last_error}")
+
+
 def list_posts_from_tournament(
-    tournament_id: int | str = TOURNAMENT_ID, offset: int = 0, count: int = 50
+    tournament_id: int | str = TOURNAMENT_ID, offset: int = 0, count: int = 100
 ) -> list[dict]:
     """
     List (all details) {count} posts from the {tournament_id}
@@ -275,11 +315,7 @@ def list_posts_from_tournament(
         "include_description": "true",
     }
     url = f"{API_BASE_URL}/posts/"
-    response = requests.get(url, **AUTH_HEADERS, params=url_qparams, timeout=60)  # type: ignore
-    if not response.ok:
-        raise Exception(response.text)
-    data = json.loads(response.content)
-    return data
+    return metaculus_get_json(url, params=url_qparams)
 
 
 def get_open_question_ids_from_tournament(
@@ -312,14 +348,7 @@ def get_post_details(post_id: int) -> dict:
     """
     url = f"{API_BASE_URL}/posts/{post_id}/"
     print(f"Getting details for {url}")
-    response = requests.get(
-        url,
-        **AUTH_HEADERS, timeout=60,  # type: ignore
-    )
-    if not response.ok:
-        raise Exception(response.text)
-    details = json.loads(response.content)
-    return details
+    return metaculus_get_json(url)
 
 
 
@@ -1537,6 +1566,21 @@ def count_posted_today() -> int:
     return count
 
 
+def posted_post_ids() -> set[int]:
+    """Post IDs this bot has already forecast in live mode, from the run log."""
+    ids: set[int] = set()
+    if not LOG_PATH.exists():
+        return ids
+    with LOG_PATH.open(newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            if row.get("mode") == "live" and row.get("status") == "posted":
+                try:
+                    ids.add(int(row.get("post_id") or ""))
+                except ValueError:
+                    continue
+    return ids
+
+
 LOG_FIELDS = ["utc_time", "mode", "tournament", "post_id", "question_id", "status", "seconds", "model", "runs"]
 
 
@@ -1625,8 +1669,13 @@ def main() -> int:
                 candidates.append((tournament, question_id, post_id))
 
     todo: list[tuple[str, int, int]] = []
+    # Questions already in the run log need no API call; this keeps a run to a
+    # handful of requests once most questions in a round are answered.
+    already_posted = posted_post_ids() if skip_previous else set()
     for tournament, question_id, post_id in candidates:
         if skip_previous:
+            if post_id in already_posted:
+                continue
             try:
                 if forecast_is_already_made(get_post_details(post_id)):
                     continue
