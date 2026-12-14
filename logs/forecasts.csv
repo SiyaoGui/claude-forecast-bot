@@ -675,3 +675,4 @@ utc_time,mode,tournament,post_id,question_id,status,seconds,model,runs
 2026-12-14T04:20:31Z,live,minibench,47074,47325,posted,85,opus,3
 2026-12-14T04:40:15Z,live,minibench,47075,47326,posted,92,opus,3
 2026-12-14T05:00:02Z,live,minibench,47076,47327,posted,75,opus,3
+2026-12-14T05:20:05Z,live,minibench,47077,47328,error,65,opus,3
