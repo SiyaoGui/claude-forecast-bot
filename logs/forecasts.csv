@@ -671,3 +671,5 @@ utc_time,mode,tournament,post_id,question_id,status,seconds,model,runs
 2026-12-14T03:39:41Z,live,minibench,47071,47322,posted,62,opus,3
 2026-12-14T04:00:12Z,live,minibench,47072,47323,error,60,opus,3
 2026-12-14T04:00:12Z,live,minibench,47073,47324,posted,75,opus,3
+2026-12-14T04:20:31Z,live,minibench,47072,47323,posted,68,opus,3
+2026-12-14T04:20:31Z,live,minibench,47074,47325,posted,85,opus,3
