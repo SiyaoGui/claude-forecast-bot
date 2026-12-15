@@ -710,3 +710,7 @@ utc_time,mode,tournament,post_id,question_id,status,seconds,model,runs
 2026-12-15T06:02:38Z,live,minibench,47108,47359,posted,83,opus,3
 2026-12-15T08:03:32Z,live,minibench,47109,47360,posted,116,opus,3
 2026-12-15T09:03:26Z,live,minibench,47110,47361,posted,106,opus,3
+2026-12-15T14:11:53Z,live,minibench,47115,47366,posted,165,opus,3
+2026-12-15T14:11:53Z,live,minibench,47114,47365,posted,222,opus,3
+2026-12-15T14:11:53Z,live,minibench,47116,47367,posted,189,opus,3
+2026-12-15T14:11:53Z,live,minibench,47117,47368,posted,241,opus,3
