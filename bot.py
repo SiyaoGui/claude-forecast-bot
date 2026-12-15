@@ -561,22 +561,85 @@ def generate_continuous_cdf(
     Returns: list[float]: A list of 201 float values representing the CDF.
     """
 
-    percentiles = []
-    for percentile, value in percentile_values.items():
-        percentiles.append(Percentile(percentile=percentile/100, value=value))
-    numeric_distribution = NumericDistribution(
-        declared_percentiles=percentiles,
-        open_upper_bound=open_upper_bound,
-        open_lower_bound=open_lower_bound,
-        upper_bound=upper_bound,
-        lower_bound=lower_bound,
-        zero_point=zero_point,
-        cdf_size=cdf_size,
-    )
-    cdf_as_objects = numeric_distribution.get_cdf()
-    cdf_as_floats = [percentile.percentile for percentile in cdf_as_objects]
+    # The model's percentiles can be out of order, tied (common on count and
+    # discrete questions) or far outside the question range, and the CDF
+    # validator then rejects them. Clean them up first and, if a question still
+    # fails, retry with stronger clean-up before giving up.
+    last_error: Exception | None = None
+    for attempt, (margin, step) in enumerate(((0.2, 1e-3), (0.1, 1e-2), (0.05, 3e-2))):
+        cleaned = clean_percentiles(
+            percentile_values, lower_bound, upper_bound, zero_point, margin, step
+        )
+        try:
+            numeric_distribution = NumericDistribution(
+                declared_percentiles=[
+                    Percentile(percentile=p / 100, value=v) for p, v in cleaned
+                ],
+                open_upper_bound=open_upper_bound,
+                open_lower_bound=open_lower_bound,
+                upper_bound=upper_bound,
+                lower_bound=lower_bound,
+                zero_point=zero_point,
+                cdf_size=cdf_size,
+            )
+            cdf_as_objects = numeric_distribution.get_cdf()
+            return [percentile.percentile for percentile in cdf_as_objects]
+        except (ValueError, AssertionError) as exc:
+            last_error = exc
+    raise ValueError(f"Could not build a valid CDF: {last_error}")
 
-    return cdf_as_floats
+
+def clean_percentiles(
+    percentile_values: dict,
+    lower_bound: float,
+    upper_bound: float,
+    zero_point: float | None,
+    margin: float,
+    step: float,
+) -> list[tuple[float, float]]:
+    """Sorts percentiles, keeps values monotone, near the range and distinct.
+
+    Args:
+      percentile_values: {percentile (0-100): value} as parsed from the model.
+      lower_bound, upper_bound: the question's range.
+      zero_point: log-scale zero point, or None.
+      margin: how far outside the range (as a share of it) values may go.
+      step: minimum gap between neighbouring values, as a share of the range.
+
+    Returns:
+      Sorted (percentile, value) pairs with strictly increasing values.
+    """
+    span = float(upper_bound) - float(lower_bound)
+    if span <= 0:
+        span = 1.0
+    items = sorted(
+        (float(p), float(v)) for p, v in percentile_values.items() if 0 < float(p) < 100
+    )
+    if len(items) < 2:
+        raise ValueError(f"Need at least 2 percentiles, got {percentile_values}")
+    low = float(lower_bound) - margin * span
+    high = float(upper_bound) + margin * span
+    if zero_point is not None:
+        low = max(low, float(zero_point) + 1e-9 * span)
+    values = []
+    for _, v in items:
+        v = min(max(v, low), high)
+        if values:
+            v = max(v, values[-1])
+        values.append(v)
+    gap = step * span
+    for i in range(1, len(values)):
+        if values[i] - values[i - 1] < gap:
+            values[i] = values[i - 1] + gap
+    # If spreading pushed the top past the allowed range, shift everything down.
+    if values[-1] > high:
+        # Squeeze back into [first value, high], keeping the order.
+        first, last = values[0], values[-1]
+        if high > first:
+            values = [first + (v - first) * (high - first) / (last - first) for v in values]
+        else:
+            values = [low + (high - low) * (i + 1) / (len(values) + 1) for i in range(len(values))]
+    return [(p, v) for (p, _), v in zip(items, values)]
 
 
 class NumericDefaults:
