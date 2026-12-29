@@ -829,3 +829,10 @@ utc_time,mode,tournament,post_id,question_id,status,seconds,model,runs
 2026-12-29T05:58:20Z,live,minibench,47387,47632,usage_limit,31,opus,3
 2026-12-29T05:58:20Z,live,minibench,47388,47633,usage_limit,30,opus,3
 2026-12-29T05:58:20Z,live,minibench,47389,47634,usage_limit,18,opus,3
+2026-12-29T06:18:38Z,live,minibench,47384,47629,usage_limit,25,opus,3
+2026-12-29T06:18:38Z,live,minibench,47385,47630,usage_limit,24,opus,3
+2026-12-29T06:18:38Z,live,minibench,47386,47631,usage_limit,23,opus,3
+2026-12-29T06:18:38Z,live,minibench,47387,47632,usage_limit,22,opus,3
+2026-12-29T06:18:38Z,live,minibench,47388,47633,usage_limit,21,opus,3
+2026-12-29T06:18:38Z,live,minibench,47389,47634,usage_limit,20,opus,3
+2026-12-29T06:18:38Z,live,minibench,47390,47635,usage_limit,20,opus,3
