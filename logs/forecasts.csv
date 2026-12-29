@@ -796,3 +796,7 @@ utc_time,mode,tournament,post_id,question_id,status,seconds,model,runs
 2026-12-29T03:48:49Z,live,minibench,47382,47627,usage_limit,5,opus,3
 2026-12-29T03:48:49Z,live,minibench,47383,47628,usage_limit,4,opus,3
 2026-12-29T03:48:49Z,live,minibench,47384,47629,usage_limit,4,opus,3
+2026-12-29T03:57:48Z,live,minibench,47381,47626,usage_limit,21,opus,3
+2026-12-29T03:57:48Z,live,minibench,47382,47627,usage_limit,5,opus,3
+2026-12-29T03:57:48Z,live,minibench,47383,47628,usage_limit,4,opus,3
+2026-12-29T03:57:48Z,live,minibench,47384,47629,usage_limit,4,opus,3
